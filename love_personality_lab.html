@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8eaf1">
+<meta name="description" content="15道小问题，探索你的恋爱表达、安全感来源与冲突处理习惯。">
 <title>恋爱人格测试</title>
 <style>
 :root{--pink:#c66f9a;--deep:#70445d;--bg:#fff8fb;--muted:#927b89;--line:#f0dce6}
@@ -15,6 +16,10 @@ h2{font-size:22px;color:#70445d;margin:8px 0 14px}.sub{text-align:center;color:v
 .hero{font-size:62px;text-align:center;margin:18px 0 8px}.pill{display:inline-block;background:#fbedf4;color:#a15f81;border-radius:99px;padding:7px 12px;font-size:12px}
 .btn{display:block;width:100%;border:0;border-radius:15px;background:var(--pink);color:white;font-weight:700;font-size:16px;padding:15px;margin-top:20px;cursor:pointer}
 .btn.secondary{background:#f8edf3;color:#925875}.btn:disabled{opacity:.45}
+#home .btn{background:linear-gradient(110deg,#d77ca5,#a66bc1);box-shadow:0 9px 22px #c66f9a45;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 9px 22px #c66f9a35}50%{transform:scale(1.025);box-shadow:0 12px 28px #c66f9a65}}
+.fade-in{animation:fadeIn .22s ease both}@keyframes fadeIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.navrow{display:flex;gap:10px}.navrow .btn{flex:1}.shareHint{font-size:12px;color:#9b8492;line-height:1.6;text-align:center;margin-top:10px}
 .progress{height:7px;background:#f4e7ee;border-radius:99px;overflow:hidden;margin:16px 0 22px}.bar{height:100%;background:var(--pink);width:0;transition:width .2s}
 .qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
 .question{font-size:20px;line-height:1.55;font-weight:700;margin:18px 0}
@@ -32,11 +37,11 @@ h2{font-size:22px;color:#70445d;margin:8px 0 14px}.sub{text-align:center;color:v
 </head>
 <body>
 <div class="wrap">
- <div class="brand">LOVE PERSONALITY LAB</div>
+ <div class="brand">LOVE PERSONALITY TEST</div>
  <section id="home" class="panel">
   <div class="hero">💗</div>
   <h1>恋爱人格测试</h1>
-  <p class="sub">15道小问题，探索你在亲密关系中的表达方式、<br>安全感来源与冲突处理习惯。</p>
+  <p class="sub">15道小问题，每题3个选择，探索你的恋爱表达、<br>安全感来源与冲突处理习惯。</p>
   <div style="text-align:center;margin-top:18px"><span class="pill">免费测试 · 约3分钟</span></div>
   <button class="btn" onclick="startQuiz()">开始测试</button>
   <p class="note">温馨提示：本测试用于自我探索与娱乐，不是心理诊断，也不能替代专业建议。</p>
@@ -47,7 +52,8 @@ h2{font-size:22px;color:#70445d;margin:8px 0 14px}.sub{text-align:center;color:v
   <div id="question" class="question"></div>
   <button id="optA" class="option" onclick="choose('A')"></button>
   <button id="optB" class="option" onclick="choose('B')"></button>
-  <button id="next" class="btn" onclick="nextQuestion()" disabled>下一题</button>
+  <button id="optC" class="option" onclick="choose('C')"></button>
+  <div class="navrow"><button id="prev" class="btn secondary" onclick="prevQuestion()" disabled>上一题</button><button id="next" class="btn" onclick="nextQuestion()" disabled>下一题</button></div>
   <button class="btn secondary" onclick="goHome()">退出测试</button>
  </section>
  <section id="result" class="panel hidden">
@@ -55,33 +61,35 @@ h2{font-size:22px;color:#70445d;margin:8px 0 14px}.sub{text-align:center;color:v
   <div id="rIcon" class="resultIcon">💞</div>
   <div id="rName" class="resultName"></div>
   <div id="rTag" class="resultDesc"></div>
+  <div class="resultBlock"><b>三个维度的倾向</b><div id="rDimensions"></div></div>
   <div class="resultBlock"><b>你的爱情特点</b><span id="rDesc"></span></div>
   <div class="resultBlock"><b>你的优势</b><span id="rStrength"></span></div>
   <div class="resultBlock"><b>值得留意的地方</b><span id="rCare"></span></div>
   <div class="resultBlock"><b>适合你的相处方式</b><span id="rPartner"></span></div>
   <p class="note">结果是根据本次作答生成的倾向性描述，仅供自我探索与娱乐，不代表固定人格。</p>
-  <button class="btn" onclick="shareResult()">分享我的结果</button>
+  <button class="btn" onclick="shareResult()">生成我的专属结果卡</button>
+  <p class="shareHint">生成图片后可保存到手机，再发送给微信好友或朋友圈。</p>
   <button class="btn secondary" onclick="restart()">再测一次</button>
  </section>
- <div class="footer">恋爱人格实验室 · 探索自己，也理解彼此</div>
+ <div class="footer">恋爱人格测试 · 探索自己，也理解彼此</div>
 </div>
 <script>
 const questions=[
-["当你喜欢上一个人时，你通常会？","主动找对方聊天，让对方感受到我的喜欢。","先观察对方，慢慢表达自己的心意。"],
-["喜欢的人生日，你会？","提前准备惊喜，希望给对方留下深刻印象。","认真挑选一份礼物，默默表达心意。"],
-["你最喜欢哪种恋爱感觉？","经常表达爱意，热烈又浪漫。","不需要太多语言，一个眼神就能懂彼此。"],
-["当你特别想念恋人时，你会？","直接告诉对方，想念就要表达出来。","默默关注对方，等合适的时机再联系。"],
-["你认为怎样才算真正爱一个人？","勇敢表达，让对方清楚知道自己有多爱。","把爱放在细节里，用行动慢慢证明。"],
-["恋人一天没有主动联系你，你会？","有点失落，希望对方主动关心自己。","不会太在意，相信对方可能只是忙。"],
-["你最希望恋人给你什么？","足够的陪伴、回应和关心。","足够的信任、理解和个人空间。"],
-["恋人要独自和朋友出去旅行，你会？","希望对方经常报平安，分享旅途情况。","完全尊重对方，开心就好。"],
-["当你心情不好时，你希望恋人？","陪在身边，及时安慰我。","给我一些空间，让我自己调整。"],
-["你觉得理想的爱情应该是？","两个人经常在一起，生活中彼此陪伴。","两个人各自独立，但心里始终有对方。"],
-["恋人误解了你，你会？","马上解释清楚，不希望误会持续。","先冷静一下，等双方情绪稳定再解释。"],
-["两个人吵架之后，你通常会？","主动找对方沟通，希望尽快解决问题。","先独自消化情绪，不想在气头上说话。"],
-["当你觉得恋人做得不够好时，你会？","直接告诉对方自己的想法。","先观察一段时间，再决定是否表达。"],
-["发生严重争执时，你更希望？","两个人坐下来，把问题说清楚。","暂时分开冷静，之后再处理。"],
-["如果一段感情出现问题，你会？","主动寻找原因，希望两个人一起修复。","先整理自己的感受，再决定下一步。"]
+["当你喜欢上一个人时，你通常会？","主动找对方聊天，让对方感受到我的喜欢。","先观察对方，慢慢表达自己的心意。","看当时的感觉，有时主动，有时慢慢来。"],
+["喜欢的人生日，你会？","提前准备惊喜，希望给对方留下深刻印象。","认真挑选一份礼物，默默表达心意。","看对方的喜好和实际情况，简单用心就好。"],
+["你最喜欢哪种恋爱感觉？","经常表达爱意，热烈又浪漫。","不需要太多语言，一个眼神就能懂彼此。","既有浪漫表达，也有平淡舒服的日常。"],
+["当你特别想念恋人时，你会？","直接告诉对方，想念就要表达出来。","默默关注对方，等合适的时机再联系。","可能会表达，也可能先忙自己的事情。"],
+["你认为怎样才算真正爱一个人？","勇敢表达，让对方清楚知道自己有多爱。","把爱放在细节里，用行动慢慢证明。","既要表达心意，也要用行动长期兑现。"],
+["恋人一天没有主动联系你，你会？","有点失落，希望对方主动关心自己。","不会太在意，相信对方可能只是忙。","会看平时相处情况，必要时自然问候。"],
+["你最希望恋人给你什么？","足够的陪伴、回应和关心。","足够的信任、理解和个人空间。","既有稳定陪伴，也能尊重彼此空间。"],
+["恋人要独自和朋友出去旅行，你会？","希望对方经常报平安，分享旅途情况。","完全尊重对方，开心就好。","尊重对方安排，也希望偶尔互相分享近况。"],
+["当你心情不好时，你希望恋人？","陪在身边，及时安慰我。","给我一些空间，让我自己调整。","先问问我的需要，再决定陪伴还是给空间。"],
+["你觉得理想的爱情应该是？","两个人经常在一起，生活中彼此陪伴。","两个人各自独立，但心里始终有对方。","亲密与独立兼顾，彼此支持也各自成长。"],
+["恋人误解了你，你会？","马上解释清楚，不希望误会持续。","先冷静一下，等双方情绪稳定再解释。","看误会大小，能平和说清就及时沟通。"],
+["两个人吵架之后，你通常会？","主动找对方沟通，希望尽快解决问题。","先独自消化情绪，不想在气头上说话。","先让情绪缓下来，再找合适时间谈清楚。"],
+["当你觉得恋人做得不够好时，你会？","直接告诉对方自己的想法。","先观察一段时间，再决定是否表达。","会选择合适方式表达，不急着指责。"],
+["发生严重争执时，你更希望？","两个人坐下来，把问题说清楚。","暂时分开冷静，之后再处理。","先暂停争执，约好冷静后继续讨论。"],
+["如果一段感情出现问题，你会？","主动寻找原因，希望两个人一起修复。","先整理自己的感受，再决定下一步。","既会反思自己，也会和对方一起寻找办法。"]
 ];
 const types={
 "111":{name:"热烈守护型",icon:"💗",tag:"热情表达 · 重视陪伴 · 主动沟通",desc:"你倾向于直接表达喜欢，也希望在日常生活中有稳定的陪伴。遇到问题时，你通常愿意主动开启对话。",strength:"真诚、积极、有行动力，愿意为关系投入时间和心力。",care:"别把维系关系的责任都放在自己身上，也给彼此留出喘息空间。",partner:"愿意回应感情、重视陪伴，也能和你一起讨论问题的人。"},
@@ -94,39 +102,292 @@ const types={
 "001":{name:"沉静守望型",icon:"🌌",tag:"细腻表达 · 信任空间 · 主动沟通",desc:"你表达感情较含蓄，重视信任和独立，同时愿意在重要问题上开启沟通。",strength:"细致、理性，尊重空间，也愿意为关系承担沟通责任。",care:"不要因为怕打扰而隐藏需求，适度表达会让对方更懂你。",partner:"尊重独立、沟通坦诚，也能读懂细节的人。"}
 };
 let idx=0,answers=[];
-function show(id){["home","quiz","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function show(id){["home","quiz","result"].forEach(x=>{const el=document.getElementById(x);el.classList.toggle("hidden",x!==id);if(x===id){el.classList.remove("fade-in");void el.offsetWidth;el.classList.add("fade-in")}})}
 function startQuiz(){idx=0;answers=[];show("quiz");render()}
 function goHome(){show("home")}
 function render(){
 let q=questions[idx];document.getElementById("part").textContent=idx<5?"第一部分 · 爱的表达":idx<10?"第二部分 · 安全感来源":"第三部分 · 矛盾处理";
 document.getElementById("count").textContent=(idx+1)+" / 15";document.getElementById("bar").style.width=((idx+1)/15*100)+"%";
 document.getElementById("question").textContent=(idx+1)+". "+q[0];
-["A","B"].forEach((v,i)=>{let b=document.getElementById(i?"optB":"optA");b.textContent=v+"  "+q[i+1];b.classList.toggle("selected",answers[idx]===v)});
+["A","B","C"].forEach((v,i)=>{let b=document.getElementById("opt"+v);b.textContent=v+"  "+q[i+1];b.classList.toggle("selected",answers[idx]===v)});
 document.getElementById("next").disabled=!answers[idx];document.getElementById("next").textContent=idx===14?"查看我的结果":"下一题";
+document.getElementById("prev").disabled=idx===0;
+// 每次切换题目时，让题干和三个选项轻柔淡入
+["question","optA","optB","optC"].forEach(id=>{
+ const el=document.getElementById(id);
+ el.classList.remove("fade-in");
+ void el.offsetWidth;
+ el.classList.add("fade-in");
+});
 }
 function choose(v){answers[idx]=v;render()}
+function prevQuestion(){if(idx>0){idx--;render();window.scrollTo({top:0,behavior:"smooth"})}}
 function nextQuestion(){if(!answers[idx])return;if(idx<14){idx++;render()}else calculate()}
 function calculate(){
-let dims=[];
+const axes=[
+ {a:"热情表达",b:"细腻表达",mid:"表达有度",title:"爱的表达"},
+ {a:"重视陪伴",b:"信任空间",mid:"陪伴与空间并重",title:"安全感来源"},
+ {a:"主动沟通",b:"冷静消化",mid:"沟通与冷静兼顾",title:"冲突处理"}
+];
+let dims=[],scores=[];
 for(let start of [0,5,10]){
-let a=answers.slice(start,start+5).filter(x=>x==="A").length;
-let b=5-a;
-let code=a>b?"1":b>a?"0":(answers[start]==="A"?"1":"0");
-dims.push(code);
+ let score=0;
+ answers.slice(start,start+5).forEach(v=>{if(v==="A")score++;else if(v==="B")score--});
+ scores.push(score);
+ dims.push(score>=2?"A":score<=-2?"B":"C");
 }
-let key=dims.join("");let t=types[key];
+const key=dims.join("");
+const oldKey=dims.map(x=>x==="A"?"1":x==="B"?"0":"C").join("");
+let t;
+if(!dims.includes("C")){
+ let legacyKey=dims.map(x=>x==="A"?"1":"0").join("");
+ t=types[legacyKey];
+}else{
+ const labels=dims.map((d,i)=>d==="A"?axes[i].a:d==="B"?axes[i].b:axes[i].mid);
+ t={
+  name:labels.join(" · ")+"型",
+  icon:"💗",
+  tag:"你的恋爱方式有自己的节奏，不必被单一标签定义",
+  desc:`在爱的表达上，你偏向${labels[0]}；在安全感方面，你更倾向${labels[1]}；面对矛盾时，你通常表现为${labels[2]}。这代表你在不同情境中会采用不同方式经营关系。`,
+  strength:"你能够根据关系和具体情境调整自己的反应，不必把自己固定在一种相处模式里。你可以保留主动的一面，也可以照顾自己的感受与边界。",
+  care:"平衡不等于没有需求。遇到真正重要的事情，记得把期待说清楚；需要空间时，也可以告诉对方何时愿意继续沟通。",
+  partner:"尊重你的节奏，愿意倾听和表达，也能在亲密与独立之间找到舒服平衡的人。"
+ };
+}
 document.getElementById("rIcon").textContent=t.icon;document.getElementById("rName").textContent=t.name;
 document.getElementById("rTag").textContent=t.tag;document.getElementById("rDesc").textContent=t.desc;
 document.getElementById("rStrength").textContent=t.strength;document.getElementById("rCare").textContent=t.care;document.getElementById("rPartner").textContent=t.partner;
+const detail=document.getElementById("rDimensions");
+if(detail)detail.innerHTML=axes.map((a,i)=>`<div style="margin:7px 0"><b>${a.title}：</b>${dims[i]==="A"?a.a:dims[i]==="B"?a.b:a.mid}（${scores[i]>0?"+":""}${scores[i]}分）</div>`).join("");
 show("result");window.scrollTo(0,0);
 }
 async function shareResult(){
-let name=document.getElementById("rName").textContent;
-let text="我在「恋爱人格测试」测出的恋爱人格是："+name+"。你也来测测看！";
-if(navigator.share){try{await navigator.share({title:"恋爱人格测试",text:text,url:location.href})}catch(e){}}
-else if(navigator.clipboard){try{await navigator.clipboard.writeText(text+" "+location.href);alert("结果文字和链接已复制，可以发给朋友了！")}catch(e){alert(text)}}
-else alert(text);
+ const name=document.getElementById("rName").textContent;
+ const tag=document.getElementById("rTag").textContent;
+ const desc=document.getElementById("rDesc").textContent;
+ const icon=document.getElementById("rIcon").textContent;
+ const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext("2d");
+ const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#fff5f9");bg.addColorStop(1,"#f0eaff");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle="#ffffff";roundRect(ctx,70,75,940,1200,42);ctx.fill();
+ ctx.textAlign="center";ctx.fillStyle="#a15f81";ctx.font="bold 34px sans-serif";ctx.fillText("LOVE PERSONALITY TEST",540,180);
+ ctx.font="100px sans-serif";ctx.fillText(icon,540,350);
+ ctx.fillStyle="#70445d";ctx.font="bold 66px sans-serif";wrapCanvasText(ctx,name,540,500,820,88);
+ ctx.fillStyle="#a15f81";ctx.font="34px sans-serif";wrapCanvasText(ctx,tag,540,690,820,54);
+ ctx.fillStyle="#715d6b";ctx.font="32px sans-serif";wrapCanvasText(ctx,desc,540,835,790,58,4);
+ ctx.fillStyle="#b28da3";ctx.font="28px sans-serif";ctx.fillText("这是一份自我探索的小测试",540,1125);
+ ctx.fillStyle="#a15f81";ctx.font="bold 32px sans-serif";ctx.fillText("你也来测测自己的恋爱人格",540,1190);
+ try{
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw new Error("图片生成失败");
+  const file=new File([blob],"我的恋爱人格结果.png",{type:"image/png"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"我的恋爱人格结果",text:"我测出的恋爱人格是："+name+"，你也来试试！"});
+  }else{
+   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="我的恋爱人格结果.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   alert("结果图片已生成，请在手机下载/图片中查看，再发送给微信好友。若浏览器没有自动保存，请长按图片或使用浏览器下载提示。 ");
+  }
+ }catch(e){alert("暂时无法自动分享图片。请尝试使用浏览器打开页面后再生成，或截图保存当前结果。")}
 }
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3){let line="",lines=[];for(const ch of text){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);lines=lines.slice(0,maxLines);lines.forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight))}
+
+function restart(){startQuiz();window.scrollTo(0,0)}
+</script>
+</body></html><!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8eaf1">
+<meta name="description" content="15道小问题，探索你的恋爱表达、安全感来源与冲突处理习惯。">
+<title>恋爱人格测试</title>
+<style>
+:root{--pink:#c66f9a;--deep:#70445d;--bg:#fff8fb;--muted:#927b89;--line:#f0dce6}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff8fb,#f4efff);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#473543;min-height:100vh}
+.wrap{max-width:620px;margin:auto;padding:22px 16px 42px}.brand{text-align:center;color:#a15f81;font-size:12px;letter-spacing:3px;margin:12px 0}
+.panel{background:#fff;border:1px solid #f4e5ec;border-radius:24px;padding:24px;box-shadow:0 12px 35px #70445d10}
+h1{font-size:30px;line-height:1.25;text-align:center;color:#70445d;margin:8px 0 12px}
+h2{font-size:22px;color:#70445d;margin:8px 0 14px}.sub{text-align:center;color:var(--muted);line-height:1.7;font-size:14px}
+.hero{font-size:62px;text-align:center;margin:18px 0 8px}.pill{display:inline-block;background:#fbedf4;color:#a15f81;border-radius:99px;padding:7px 12px;font-size:12px}
+.btn{display:block;width:100%;border:0;border-radius:15px;background:var(--pink);color:white;font-weight:700;font-size:16px;padding:15px;margin-top:20px;cursor:pointer}
+.btn.secondary{background:#f8edf3;color:#925875}.btn:disabled{opacity:.45}
+#home .btn{background:linear-gradient(110deg,#d77ca5,#a66bc1);box-shadow:0 9px 22px #c66f9a45;animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);box-shadow:0 9px 22px #c66f9a35}50%{transform:scale(1.025);box-shadow:0 12px 28px #c66f9a65}}
+.fade-in{animation:fadeIn .22s ease both}@keyframes fadeIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.navrow{display:flex;gap:10px}.navrow .btn{flex:1}.shareHint{font-size:12px;color:#9b8492;line-height:1.6;text-align:center;margin-top:10px}
+.progress{height:7px;background:#f4e7ee;border-radius:99px;overflow:hidden;margin:16px 0 22px}.bar{height:100%;background:var(--pink);width:0;transition:width .2s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.question{font-size:20px;line-height:1.55;font-weight:700;margin:18px 0}
+.option{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:15px;margin:12px 0;color:#594655;font-size:15px;line-height:1.6;cursor:pointer}
+.option.selected{border-color:var(--pink);background:#fff4f8;box-shadow:0 0 0 2px #c66f9a18}
+.note{font-size:12px;color:#a18b98;line-height:1.6;margin-top:18px}
+.resultIcon{font-size:64px;text-align:center;margin:10px}
+.resultName{text-align:center;color:#70445d;font-size:27px;font-weight:800;margin:8px}
+.resultDesc{text-align:center;color:#927b89;font-size:14px;line-height:1.7}
+.resultBlock{background:#fff7fa;border-radius:16px;padding:15px;margin-top:13px}
+.resultBlock b{display:block;color:#87546f;margin-bottom:6px}
+.footer{text-align:center;color:#ad9aa5;font-size:11px;margin:20px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="brand">LOVE PERSONALITY TEST</div>
+ <section id="home" class="panel">
+  <div class="hero">💗</div>
+  <h1>恋爱人格测试</h1>
+  <p class="sub">15道小问题，每题3个选择，探索你的恋爱表达、<br>安全感来源与冲突处理习惯。</p>
+  <div style="text-align:center;margin-top:18px"><span class="pill">免费测试 · 约3分钟</span></div>
+  <button class="btn" onclick="startQuiz()">开始测试</button>
+  <p class="note">温馨提示：本测试用于自我探索与娱乐，不是心理诊断，也不能替代专业建议。</p>
+ </section>
+ <section id="quiz" class="panel hidden">
+  <div class="qmeta"><span id="part">第一部分 · 爱的表达</span><span id="count">1 / 15</span></div>
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <div id="question" class="question"></div>
+  <button id="optA" class="option" onclick="choose('A')"></button>
+  <button id="optB" class="option" onclick="choose('B')"></button>
+  <button id="optC" class="option" onclick="choose('C')"></button>
+  <div class="navrow"><button id="prev" class="btn secondary" onclick="prevQuestion()" disabled>上一题</button><button id="next" class="btn" onclick="nextQuestion()" disabled>下一题</button></div>
+  <button class="btn secondary" onclick="goHome()">退出测试</button>
+ </section>
+ <section id="result" class="panel hidden">
+  <div class="brand">YOUR LOVE PERSONALITY</div>
+  <div id="rIcon" class="resultIcon">💞</div>
+  <div id="rName" class="resultName"></div>
+  <div id="rTag" class="resultDesc"></div>
+  <div class="resultBlock"><b>三个维度的倾向</b><div id="rDimensions"></div></div>
+  <div class="resultBlock"><b>你的爱情特点</b><span id="rDesc"></span></div>
+  <div class="resultBlock"><b>你的优势</b><span id="rStrength"></span></div>
+  <div class="resultBlock"><b>值得留意的地方</b><span id="rCare"></span></div>
+  <div class="resultBlock"><b>适合你的相处方式</b><span id="rPartner"></span></div>
+  <p class="note">结果是根据本次作答生成的倾向性描述，仅供自我探索与娱乐，不代表固定人格。</p>
+  <button class="btn" onclick="shareResult()">生成我的专属结果卡</button>
+  <p class="shareHint">生成图片后可保存到手机，再发送给微信好友或朋友圈。</p>
+  <button class="btn secondary" onclick="restart()">再测一次</button>
+ </section>
+ <div class="footer">恋爱人格测试 · 探索自己，也理解彼此</div>
+</div>
+<script>
+const questions=[
+["当你喜欢上一个人时，你通常会？","主动找对方聊天，让对方感受到我的喜欢。","先观察对方，慢慢表达自己的心意。","看当时的感觉，有时主动，有时慢慢来。"],
+["喜欢的人生日，你会？","提前准备惊喜，希望给对方留下深刻印象。","认真挑选一份礼物，默默表达心意。","看对方的喜好和实际情况，简单用心就好。"],
+["你最喜欢哪种恋爱感觉？","经常表达爱意，热烈又浪漫。","不需要太多语言，一个眼神就能懂彼此。","既有浪漫表达，也有平淡舒服的日常。"],
+["当你特别想念恋人时，你会？","直接告诉对方，想念就要表达出来。","默默关注对方，等合适的时机再联系。","可能会表达，也可能先忙自己的事情。"],
+["你认为怎样才算真正爱一个人？","勇敢表达，让对方清楚知道自己有多爱。","把爱放在细节里，用行动慢慢证明。","既要表达心意，也要用行动长期兑现。"],
+["恋人一天没有主动联系你，你会？","有点失落，希望对方主动关心自己。","不会太在意，相信对方可能只是忙。","会看平时相处情况，必要时自然问候。"],
+["你最希望恋人给你什么？","足够的陪伴、回应和关心。","足够的信任、理解和个人空间。","既有稳定陪伴，也能尊重彼此空间。"],
+["恋人要独自和朋友出去旅行，你会？","希望对方经常报平安，分享旅途情况。","完全尊重对方，开心就好。","尊重对方安排，也希望偶尔互相分享近况。"],
+["当你心情不好时，你希望恋人？","陪在身边，及时安慰我。","给我一些空间，让我自己调整。","先问问我的需要，再决定陪伴还是给空间。"],
+["你觉得理想的爱情应该是？","两个人经常在一起，生活中彼此陪伴。","两个人各自独立，但心里始终有对方。","亲密与独立兼顾，彼此支持也各自成长。"],
+["恋人误解了你，你会？","马上解释清楚，不希望误会持续。","先冷静一下，等双方情绪稳定再解释。","看误会大小，能平和说清就及时沟通。"],
+["两个人吵架之后，你通常会？","主动找对方沟通，希望尽快解决问题。","先独自消化情绪，不想在气头上说话。","先让情绪缓下来，再找合适时间谈清楚。"],
+["当你觉得恋人做得不够好时，你会？","直接告诉对方自己的想法。","先观察一段时间，再决定是否表达。","会选择合适方式表达，不急着指责。"],
+["发生严重争执时，你更希望？","两个人坐下来，把问题说清楚。","暂时分开冷静，之后再处理。","先暂停争执，约好冷静后继续讨论。"],
+["如果一段感情出现问题，你会？","主动寻找原因，希望两个人一起修复。","先整理自己的感受，再决定下一步。","既会反思自己，也会和对方一起寻找办法。"]
+];
+const types={
+"111":{name:"热烈守护型",icon:"💗",tag:"热情表达 · 重视陪伴 · 主动沟通",desc:"你倾向于直接表达喜欢，也希望在日常生活中有稳定的陪伴。遇到问题时，你通常愿意主动开启对话。",strength:"真诚、积极、有行动力，愿意为关系投入时间和心力。",care:"别把维系关系的责任都放在自己身上，也给彼此留出喘息空间。",partner:"愿意回应感情、重视陪伴，也能和你一起讨论问题的人。"},
+"011":{name:"温柔共鸣型",icon:"🌷",tag:"细腻表达 · 重视陪伴 · 主动沟通",desc:"你更习惯用细节表达感情，但内心很看重亲密与回应。你希望两个人能认真听懂彼此。",strength:"观察细致、体贴，愿意理解对方，也重视关系中的情感交流。",care:"不要总期待对方自动读懂你的暗示，重要需求可以温和说出来。",partner:"情绪稳定、愿意倾听，也会主动表达关心的人。"},
+"101":{name:"自由热恋型",icon:"✨",tag:"热情表达 · 信任空间 · 主动沟通",desc:"你喜欢把爱表达出来，同时也相信亲密关系不必时时黏在一起。你倾向于坦诚面对分歧。",strength:"热情而不失独立，愿意表达，也能尊重彼此的生活。",care:"表达需求时也留意对方的节奏，沟通不是争输赢。",partner:"真诚坦率、信任彼此，并拥有自己生活的人。"},
+"000":{name:"独立灵魂型",icon:"🌙",tag:"含蓄表达 · 信任空间 · 冷静消化",desc:"你更偏向含蓄表达，重视信任和个人空间。面对矛盾时，通常需要时间整理思绪。",strength:"独立、沉稳，尊重边界，不轻易被情绪推着走。",care:"冷静之后记得回到对话中，避免让沉默变成距离。",partner:"尊重边界、可靠守信，也愿意在需要时靠近你的人。"},
+"110":{name:"深情陪伴型",icon:"🫶",tag:"热情表达 · 重视陪伴 · 冷静消化",desc:"你愿意表达感情，也很看重稳定的陪伴。遇到冲突时，你可能先平复情绪，再认真面对。",strength:"投入、重感情，愿意通过持续行动经营关系。",care:"别因为害怕冲突而把感受一直压下去，合适时机要说出来。",partner:"稳定可靠、愿意陪伴，也能给双方冷静空间的人。"},
+"010":{name:"细水长流型",icon:"🍃",tag:"细腻表达 · 重视陪伴 · 冷静消化",desc:"你倾向于用细节表达爱，向往稳定陪伴。你需要一点时间处理情绪，再讨论关系中的问题。",strength:"温和、耐心，重视长期相处中的小事与默契。",care:"别把所有不满都留在心里，及时表达能减少误会。",partner:"细心、稳定、愿意耐心沟通且不忽视你感受的人。"},
+"100":{name:"浪漫自由型",icon:"🦋",tag:"热情表达 · 信任空间 · 冷静消化",desc:"你喜欢浪漫和主动表达，也重视信任与空间。冲突发生时，你通常希望先冷静再处理。",strength:"有热情、有独立性，能给关系带来活力，也尊重彼此差异。",care:"冷静不是回避，记得约定好重新沟通的时间。",partner:"有趣、坦诚、尊重自由，也愿意认真经营关系的人。"},
+"001":{name:"沉静守望型",icon:"🌌",tag:"细腻表达 · 信任空间 · 主动沟通",desc:"你表达感情较含蓄，重视信任和独立，同时愿意在重要问题上开启沟通。",strength:"细致、理性，尊重空间，也愿意为关系承担沟通责任。",care:"不要因为怕打扰而隐藏需求，适度表达会让对方更懂你。",partner:"尊重独立、沟通坦诚，也能读懂细节的人。"}
+};
+let idx=0,answers=[];
+function show(id){["home","quiz","result"].forEach(x=>{const el=document.getElementById(x);el.classList.toggle("hidden",x!==id);if(x===id){el.classList.remove("fade-in");void el.offsetWidth;el.classList.add("fade-in")}})}
+function startQuiz(){idx=0;answers=[];show("quiz");render()}
+function goHome(){show("home")}
+function render(){
+let q=questions[idx];document.getElementById("part").textContent=idx<5?"第一部分 · 爱的表达":idx<10?"第二部分 · 安全感来源":"第三部分 · 矛盾处理";
+document.getElementById("count").textContent=(idx+1)+" / 15";document.getElementById("bar").style.width=((idx+1)/15*100)+"%";
+document.getElementById("question").textContent=(idx+1)+". "+q[0];
+["A","B","C"].forEach((v,i)=>{let b=document.getElementById("opt"+v);b.textContent=v+"  "+q[i+1];b.classList.toggle("selected",answers[idx]===v)});
+document.getElementById("next").disabled=!answers[idx];document.getElementById("next").textContent=idx===14?"查看我的结果":"下一题";
+document.getElementById("prev").disabled=idx===0;
+// 每次切换题目时，让题干和三个选项轻柔淡入
+["question","optA","optB","optC"].forEach(id=>{
+ const el=document.getElementById(id);
+ el.classList.remove("fade-in");
+ void el.offsetWidth;
+ el.classList.add("fade-in");
+});
+}
+function choose(v){answers[idx]=v;render()}
+function prevQuestion(){if(idx>0){idx--;render();window.scrollTo({top:0,behavior:"smooth"})}}
+function nextQuestion(){if(!answers[idx])return;if(idx<14){idx++;render()}else calculate()}
+function calculate(){
+const axes=[
+ {a:"热情表达",b:"细腻表达",mid:"表达有度",title:"爱的表达"},
+ {a:"重视陪伴",b:"信任空间",mid:"陪伴与空间并重",title:"安全感来源"},
+ {a:"主动沟通",b:"冷静消化",mid:"沟通与冷静兼顾",title:"冲突处理"}
+];
+let dims=[],scores=[];
+for(let start of [0,5,10]){
+ let score=0;
+ answers.slice(start,start+5).forEach(v=>{if(v==="A")score++;else if(v==="B")score--});
+ scores.push(score);
+ dims.push(score>=2?"A":score<=-2?"B":"C");
+}
+const key=dims.join("");
+const oldKey=dims.map(x=>x==="A"?"1":x==="B"?"0":"C").join("");
+let t;
+if(!dims.includes("C")){
+ let legacyKey=dims.map(x=>x==="A"?"1":"0").join("");
+ t=types[legacyKey];
+}else{
+ const labels=dims.map((d,i)=>d==="A"?axes[i].a:d==="B"?axes[i].b:axes[i].mid);
+ t={
+  name:labels.join(" · ")+"型",
+  icon:"💗",
+  tag:"你的恋爱方式有自己的节奏，不必被单一标签定义",
+  desc:`在爱的表达上，你偏向${labels[0]}；在安全感方面，你更倾向${labels[1]}；面对矛盾时，你通常表现为${labels[2]}。这代表你在不同情境中会采用不同方式经营关系。`,
+  strength:"你能够根据关系和具体情境调整自己的反应，不必把自己固定在一种相处模式里。你可以保留主动的一面，也可以照顾自己的感受与边界。",
+  care:"平衡不等于没有需求。遇到真正重要的事情，记得把期待说清楚；需要空间时，也可以告诉对方何时愿意继续沟通。",
+  partner:"尊重你的节奏，愿意倾听和表达，也能在亲密与独立之间找到舒服平衡的人。"
+ };
+}
+document.getElementById("rIcon").textContent=t.icon;document.getElementById("rName").textContent=t.name;
+document.getElementById("rTag").textContent=t.tag;document.getElementById("rDesc").textContent=t.desc;
+document.getElementById("rStrength").textContent=t.strength;document.getElementById("rCare").textContent=t.care;document.getElementById("rPartner").textContent=t.partner;
+const detail=document.getElementById("rDimensions");
+if(detail)detail.innerHTML=axes.map((a,i)=>`<div style="margin:7px 0"><b>${a.title}：</b>${dims[i]==="A"?a.a:dims[i]==="B"?a.b:a.mid}（${scores[i]>0?"+":""}${scores[i]}分）</div>`).join("");
+show("result");window.scrollTo(0,0);
+}
+async function shareResult(){
+ const name=document.getElementById("rName").textContent;
+ const tag=document.getElementById("rTag").textContent;
+ const desc=document.getElementById("rDesc").textContent;
+ const icon=document.getElementById("rIcon").textContent;
+ const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext("2d");
+ const bg=ctx.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#fff5f9");bg.addColorStop(1,"#f0eaff");ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle="#ffffff";roundRect(ctx,70,75,940,1200,42);ctx.fill();
+ ctx.textAlign="center";ctx.fillStyle="#a15f81";ctx.font="bold 34px sans-serif";ctx.fillText("LOVE PERSONALITY TEST",540,180);
+ ctx.font="100px sans-serif";ctx.fillText(icon,540,350);
+ ctx.fillStyle="#70445d";ctx.font="bold 66px sans-serif";wrapCanvasText(ctx,name,540,500,820,88);
+ ctx.fillStyle="#a15f81";ctx.font="34px sans-serif";wrapCanvasText(ctx,tag,540,690,820,54);
+ ctx.fillStyle="#715d6b";ctx.font="32px sans-serif";wrapCanvasText(ctx,desc,540,835,790,58,4);
+ ctx.fillStyle="#b28da3";ctx.font="28px sans-serif";ctx.fillText("这是一份自我探索的小测试",540,1125);
+ ctx.fillStyle="#a15f81";ctx.font="bold 32px sans-serif";ctx.fillText("你也来测测自己的恋爱人格",540,1190);
+ try{
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw new Error("图片生成失败");
+  const file=new File([blob],"我的恋爱人格结果.png",{type:"image/png"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"我的恋爱人格结果",text:"我测出的恋爱人格是："+name+"，你也来试试！"});
+  }else{
+   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="我的恋爱人格结果.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   alert("结果图片已生成，请在手机下载/图片中查看，再发送给微信好友。若浏览器没有自动保存，请长按图片或使用浏览器下载提示。 ");
+  }
+ }catch(e){alert("暂时无法自动分享图片。请尝试使用浏览器打开页面后再生成，或截图保存当前结果。")}
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3){let line="",lines=[];for(const ch of text){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch}else line=test}if(line)lines.push(line);lines=lines.slice(0,maxLines);lines.forEach((v,i)=>ctx.fillText(v,x,y+i*lineHeight))}
+
 function restart(){startQuiz();window.scrollTo(0,0)}
 </script>
 </body></html>
